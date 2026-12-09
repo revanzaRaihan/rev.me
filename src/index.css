@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Worldstar';
+  src: url('/fonts/Worldstar.woff2') format('woff2'),
+    url('/fonts/Worldstar.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Utendo';
+  src: url('/fonts/Utendo-Regular.woff2') format('woff2'),
+    url('/fonts/Utendo-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-bg: #F2F2EE;
+  --color-ink: #202020;
+  --color-accent: #438006;
+
+  --font-heading: 'Worldstar', serif;
+  --font-body: 'Utendo', sans-serif;
+}
+
+/* Hide browser scrollbars completely across all browsers while preserving scroll */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar,
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent;
+  }
+
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* Lenis smooth scroll integration */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Subtle paper grain overlay for authentic editorial zine tactility */
+.zine-grain {
+  background-image: radial-gradient(rgba(32, 32, 32, 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ==========================================================================
+   ZineStar & Hero GPU Layer / Compositor Keyframe Management
+   Strictly `opacity` & `transform` — zero CSS filter animations anywhere.
+   ========================================================================== */
+
+/* Idle pilot-light opacity hum (compositor-only, paused off-screen) */
+@keyframes zine-idle-0 {
+  0% { opacity: 1; } 6% { opacity: 0.86; } 8.5% { opacity: 0.99; } 11.5% { opacity: 0.79; }
+  15% { opacity: 1; } 44% { opacity: 1; } 46.5% { opacity: 0.92; } 49% { opacity: 1; }
+  77% { opacity: 1; } 79.5% { opacity: 0.84; } 82.5% { opacity: 0.98; } 100% { opacity: 1; }
+}
+@keyframes zine-idle-1 {
+  0% { opacity: 1; } 21% { opacity: 1; } 23.5% { opacity: 0.81; } 26% { opacity: 0.97; }
+  29% { opacity: 0.86; } 32% { opacity: 1; } 66% { opacity: 1; } 68.5% { opacity: 0.91; }
+  71% { opacity: 0.78; } 74% { opacity: 1; } 100% { opacity: 1; }
+}
+@keyframes zine-idle-2 {
+  0% { opacity: 1; } 9% { opacity: 0.89; } 12% { opacity: 1; } 37% { opacity: 1; }
+  39.5% { opacity: 0.77; } 42% { opacity: 0.96; } 45% { opacity: 0.85; } 48% { opacity: 1; }
+  84% { opacity: 1; } 87% { opacity: 0.92; } 100% { opacity: 1; }
+}
+@keyframes zine-idle-3 {
+  0% { opacity: 1; } 16% { opacity: 1; } 18.5% { opacity: 0.83; } 21% { opacity: 1; }
+  23.5% { opacity: 0.8; } 26.5% { opacity: 0.99; } 30% { opacity: 1; } 71% { opacity: 1; }
+  74% { opacity: 0.87; } 77% { opacity: 0.95; } 100% { opacity: 1; }
+}
+
+.zine-idle {
+  animation-duration: var(--amp-duration, 5.4s);
+  animation-delay: var(--amp-delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.zine-idle-0 { animation-name: zine-idle-0; }
+.zine-idle-1 { animation-name: zine-idle-1; }
+.zine-idle-2 { animation-name: zine-idle-2; }
+.zine-idle-3 { animation-name: zine-idle-3; }
+
+/* GPU layers promoted ONLY while near the viewport; released off-screen */
+.zine-star[data-active='true'] {
+  will-change: transform, opacity;
+}
+.hero-parallax[data-active='true'] {
+  will-change: transform;
+}
+
+/* Off-screen: freeze idle keyframe loop (zero compositor/main-thread work) */
+.zine-star[data-active='false'] .zine-idle {
+  animation-play-state: paused;
+}
+
+/* "Best Of My Works" one-shot per-letter amp reveal (opacity only, plays once) */
+@keyframes works-reveal-a {
+  0% { opacity: 0; } 18% { opacity: 0.95; } 30% { opacity: 0.12; } 48% { opacity: 0.88; }
+  62% { opacity: 0.28; } 80%, 100% { opacity: 1; }
+}
+@keyframes works-reveal-b {
+  0% { opacity: 0; } 14% { opacity: 0.72; } 26% { opacity: 0.08; } 44% { opacity: 1; }
+  58% { opacity: 0.22; } 74% { opacity: 0.92; } 86%, 100% { opacity: 1; }
+}
+@keyframes works-reveal-c {
+  0% { opacity: 0; } 22% { opacity: 0.85; } 36% { opacity: 0.16; } 56% { opacity: 0.42; }
+  72% { opacity: 1; } 84% { opacity: 0.35; } 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zine-idle {
+    animation: none;
+  }
+  .zine-star[data-active='true'],
+  .hero-parallax[data-active='true'] {
+    will-change: auto;
+  }
+  .works-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
