@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { PROJECTS } from '../data/projects';
+import { PROJECTS, getProjectCardSummary } from '../data/projects';
 import { ViewportVideo } from './ViewportVideo';
 
 export const ProjectsGrid = memo(function ProjectsGrid() {
@@ -14,9 +14,11 @@ export const ProjectsGrid = memo(function ProjectsGrid() {
       aria-label="Featured Works"
       className="relative z-20 w-full min-h-[100svh] px-6 sm:px-10 lg:px-14 xl:px-16 py-24 lg:py-32 flex flex-col justify-center"
     >
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-7 lg:gap-10 xl:gap-12">
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-9 lg:gap-12 xl:gap-14">
         {PROJECTS.map((project, idx) => {
           const hasMedia = Boolean(project.previewVideo || project.coverImage);
+          const isWideFeature =
+            PROJECTS.length % 2 === 1 && idx === PROJECTS.length - 1;
 
           return (
             <motion.article
@@ -29,11 +31,13 @@ export const ProjectsGrid = memo(function ProjectsGrid() {
                   ? { duration: 0 }
                   : {
                       duration: 0.65,
-                      delay: idx * 0.12,
+                      delay: isWideFeature ? 0 : (idx % 2) * 0.12,
                       ease: [0.22, 1, 0.36, 1],
                     }
               }
-              className="group w-full [contain:layout_style]"
+              className={`group w-full [contain:layout_style] ${
+                isWideFeature ? 'md:col-span-2' : ''
+              }`}
             >
               <div className="flex items-baseline justify-between gap-3 mb-3">
                 <h3 className="font-body font-bold text-sm sm:text-base lg:text-lg tracking-[-0.01em] text-ink group-hover:text-accent transition-colors">
@@ -46,7 +50,10 @@ export const ProjectsGrid = memo(function ProjectsGrid() {
 
               <Link
                 to={`/work/${project.slug}`}
-                className="relative block aspect-square w-full bg-ink rounded-none overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
+                aria-label={`Inspect ${project.title} — ${project.category}`}
+                className={`relative block ${
+                  isWideFeature ? 'aspect-[4/3] md:aspect-[21/9]' : 'aspect-[4/3]'
+                } w-full bg-ink rounded-none overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4`}
               >
                 {project.previewVideo ? (
                   <ViewportVideo
@@ -87,7 +94,7 @@ export const ProjectsGrid = memo(function ProjectsGrid() {
 
                   <div className="mb-4 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,translate] duration-300">
                     <p className="font-body text-sm lg:text-base text-bg/90 leading-relaxed line-clamp-3">
-                      {project.summary}
+                      {getProjectCardSummary(project)}
                     </p>
                     <span className="inline-block mt-4 font-body text-xs font-bold uppercase tracking-[0.12em] text-accent">
                       Inspect Issue →

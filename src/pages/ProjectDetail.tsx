@@ -2,7 +2,11 @@ import { memo, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { motion, useReducedMotion, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { PROJECTS, type ProjectMedia } from '../data/projects';
+import {
+  getProjectBySlug,
+  getRelatedProjects,
+  type ProjectMedia,
+} from '../data/projects';
 import { FooterSection } from '../components/FooterSection';
 import { ZineStar } from '../components/ZineStar';
 import { ViewportVideo } from '../components/ViewportVideo';
@@ -33,17 +37,14 @@ export const ProjectDetail = memo(function ProjectDetail({ onOpenContact }: Proj
     prefersReducedMotion ? [0, 0] : [28, -28],
   );
 
-  const projectIndex = PROJECTS.findIndex((p) => p.slug === slug);
-  const project = PROJECTS[projectIndex];
+  const project = getProjectBySlug(slug);
 
   if (!project) {
     return <Navigate to="/" replace />;
   }
 
-  const others = PROJECTS.filter((p) => p.slug !== project.slug);
-  const relatedProjects = Array.from({ length: 3 }, (_, i) => others[i % others.length] ?? project);
+  const relatedProjects = getRelatedProjects(project, 3);
   const gallery = project.gallery ?? [];
-  const hasPrimaryVideo = Boolean(project.primaryVideo);
   const isExternalLiveUrl = Boolean(project.liveUrl && /^https?:\/\//i.test(project.liveUrl));
 
   const renderLiveSiteLink = (compact = false) => {
@@ -78,9 +79,7 @@ export const ProjectDetail = memo(function ProjectDetail({ onOpenContact }: Proj
 
   const renderMediaSlot = (slot: number, priority: boolean) => {
     const media: ProjectMedia | undefined = gallery[slot];
-    // When a full-width primary video sits above the bento grid, all 4 bento screenshots
-    // sit below the fold and lazy-load; otherwise Row 1 above-the-fold loads eagerly.
-    const shouldEagerLoad = priority && !hasPrimaryVideo;
+    const shouldEagerLoad = priority;
 
     return (
       <motion.figure
@@ -93,7 +92,9 @@ export const ProjectDetail = memo(function ProjectDetail({ onOpenContact }: Proj
             ? { duration: 0 }
             : { duration: 0.55, delay: (slot % 2) * 0.08, ease: REVEAL_EASE }
         }
-        className="group relative w-full h-[clamp(15rem,32vw,29rem)] border-2 border-ink bg-ink overflow-hidden [contain:layout_paint]"
+        className={`group relative w-full h-[clamp(15rem,32vw,29rem)] border-2 border-ink ${
+          media?.fit === 'contain' ? 'bg-[#050505]' : 'bg-ink'
+        } overflow-hidden [contain:layout_paint]`}
       >
         {media ? (
           <>
@@ -110,7 +111,9 @@ export const ProjectDetail = memo(function ProjectDetail({ onOpenContact }: Proj
                 decoding="async"
                 loading={shouldEagerLoad ? 'eager' : 'lazy'}
                 fetchPriority={shouldEagerLoad ? 'high' : 'auto'}
-                className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                className={`w-full h-full ${
+                  media.fit === 'contain' ? 'object-contain' : 'object-cover'
+                } block transition-transform duration-500 ease-out group-hover:scale-[1.02]`}
               />
             )}
             <figcaption className="pointer-events-none absolute left-3 bottom-3 max-w-[calc(100%-1.5rem)] bg-ink/90 border border-bg/15 px-2.5 py-1 font-body text-[10px] sm:text-[11px] font-bold tracking-[0.1em] text-bg/95 uppercase">
@@ -236,36 +239,6 @@ export const ProjectDetail = memo(function ProjectDetail({ onOpenContact }: Proj
             </div>
           </div>
         </div>
-
-        {/* Optional Primary Full-Width Walkthrough Showcase (ViewportVideo) */}
-        {project.primaryVideo && (
-          <motion.figure
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.6, ease: REVEAL_EASE }
-            }
-            className="relative z-20 w-full mb-4 sm:mb-5 lg:mb-6 border-2 border-ink bg-ink overflow-hidden [contain:layout_paint]"
-          >
-            <ViewportVideo
-              src={project.primaryVideo.src}
-              poster={project.primaryVideo.poster}
-              className="w-full aspect-video object-cover block"
-            />
-            <figcaption className="border-t-2 border-ink bg-ink px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-2.5 font-body text-[11px] sm:text-xs font-semibold tracking-[0.04em] text-bg/90">
-                <span aria-hidden="true" className="inline-block w-2 h-2 bg-accent shrink-0" />
-                {project.primaryVideo.caption}
-              </span>
-              <span className="hidden sm:inline-block font-body text-[10px] font-bold uppercase tracking-[0.14em] text-bg/45 shrink-0">
-                LIVE WALKTHROUGH
-              </span>
-            </figcaption>
-          </motion.figure>
-        )}
 
         {/* Asymmetric 2x2 Bento Documentation Gallery + Overlapping Right Star */}
         <div ref={galleryRef} className="relative">
